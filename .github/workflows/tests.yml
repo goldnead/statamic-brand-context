@@ -198,7 +198,7 @@ jobs:
       # build`, commit resources/dist together with this file.
       - name: Pin statamic/cms to the dist build version
         env:
-          STATAMIC_CMS_VERSION: '6.42.0'
+          STATAMIC_CMS_VERSION: '6.45.0'
         run: composer require "statamic/cms:${STATAMIC_CMS_VERSION}" --no-update --no-interaction
 
       # @statamic/cms resolves from vendor/, so Composer must run first.
