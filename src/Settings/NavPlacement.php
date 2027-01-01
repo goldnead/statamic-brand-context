@@ -91,8 +91,11 @@ class NavPlacement
 
             return ($config['action'] ?? null) === '@hide'
                 || ($config['items'][$sectionKey.'::'.NavItem::snakeCase($name)]['action'] ?? null) === '@hide';
-        } catch (Throwable) {
-            return false;
+        } catch (Throwable $e) {
+            // Im Zweifel die allgemeine Seite: dort ist das Addon sicher erreichbar.
+            report($e);
+
+            return true;
         }
     }
 
