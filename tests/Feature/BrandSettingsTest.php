@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Statamic\CP\Navigation\NavItem;
 use Statamic\Facades\CP\Nav;
+use Statamic\Facades\Preference;
 use Statamic\Facades\User as StatamicUser;
 
 /**
@@ -1136,6 +1137,22 @@ it('hangs the settings of an addon with its own nav as a child under that entry'
         ->and(app(NavPlacement::class)->isViaParent('zeppelin'))->toBeTrue()
         ->and(app(NavPlacement::class)->isViaParent('widgets'))->toBeFalse();
 });
+
+it('falls back to the general page when the user hid the parent entry in the nav preferences', function (array $preferences) {
+    config()->set('zeppelin', ['label' => 'packaged']);
+    app(SettingsRegistry::class)->register(NavParentAddonSettings::class);
+    Preference::partialMock()->shouldReceive('get')->with('nav')->andReturn($preferences);
+
+    $items = settingsNavItems(new FakeUser('admin', 'admin@example.com', null, ['manage zeppelin settings']), function ($nav) {
+        $nav->create('Zeppelin')->section('Tools')->url('/cp/zeppelin');
+    });
+
+    expect(array_map(fn ($item) => $item->display(), $items))->toBe(['Zeppelin', 'Addon Suite'])
+        ->and(app(NavPlacement::class)->isViaParent('zeppelin'))->toBeFalse();
+})->with([
+    'item hidden' => [['sections' => ['tools' => ['items' => ['tools::zeppelin' => '@hide']]]]],
+    'section hidden' => [['sections' => ['tools' => '@hide']]],
+]);
 
 it('keeps the children the parent entry already had, whether list or closure', function () {
     config()->set('zeppelin', ['label' => 'packaged']);

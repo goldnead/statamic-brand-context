@@ -3,7 +3,9 @@
 namespace Goldnead\BrandContext\Settings;
 
 use Statamic\CP\Navigation\NavItem;
+use Statamic\CP\Navigation\NavPreferencesNormalizer;
 use Statamic\Facades\CP\Nav;
+use Statamic\Facades\Preference;
 use Throwable;
 
 /**
@@ -66,7 +68,36 @@ class NavPlacement
             return null;
         }
 
+        // Vom Benutzer in den Nav-Einstellungen versteckt: Statamic wendet das
+        // erst nach diesem Rueckruf an und wirft das Kind mit hinaus.
+        if ($this->hiddenByPreferences($section, $name)) {
+            return null;
+        }
+
         return $item;
+    }
+
+    protected function hiddenByPreferences(string $section, string $name): bool
+    {
+        try {
+            $preferences = Preference::get('nav');
+
+            if (! $preferences) {
+                return false;
+            }
+
+            $sectionKey = NavItem::snakeCase($section);
+            $config = NavPreferencesNormalizer::fromPreferences($preferences)['sections'][$sectionKey] ?? [];
+
+            return ($config['action'] ?? null) === '@hide'
+                || ($config['items'][$sectionKey.'::'.NavItem::snakeCase($name)]['action'] ?? null) === '@hide';
+        } catch (Throwable $e) {
+            // Ein Benutzer ohne Preferences hat nichts versteckt. Gemeldet wird trotzdem,
+            // damit ein kaputter Eintrag nicht still bleibt.
+            report($e);
+
+            return false;
+        }
     }
 
     public function remember(string $namespace, bool $viaParent): void
