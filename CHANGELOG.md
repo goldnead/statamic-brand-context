@@ -7,6 +7,7 @@
 - **`RunsForEachBrand` no longer stops at the first failing brand.** Every brand runs; an exception in one is reported and counted as a failure, the exit code is the first non-zero one, and a summary line says how many brands ran without error and which did not. `--brand=<id>` no longer compares the integer column with a handle string (a type error on Postgres).
 
 ### Fixed
+- Settings navigation: an addon whose parent entry (or its section) the user hid in their nav preferences is listed on the general settings page again. Before, its settings disappeared from the sidebar altogether.
 - `NamespaceSettings::overrides()`: an unreadable settings table no longer leaves a worker on config values for the life of the object. The empty result is not memoized, the next read is tried after 5 seconds, and the error is reported once per object. Before, it was swallowed silently and kept.
 
 ### Fixed: `GuardSetup` showed the setup screen to a signed-in user the route's own `can:` check refuses
