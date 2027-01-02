@@ -79,6 +79,9 @@ class BrandIdentity
         // Gerechnet, nicht geschaetzt.
         'muted' => '#5b6880',
         'logo' => null,
+        // Theme: ohne Eintrag bleibt alles wie vorher. Siehe fontStack() und radius().
+        'font' => null,
+        'radius' => null,
     ];
 
     /** @param array<string, mixed> $werte */
@@ -116,6 +119,11 @@ class BrandIdentity
             foreach ($quelle as $schluessel => $wert) {
                 if (! array_key_exists($schluessel, self::DEFAULTS)) {
                     continue;
+                }
+
+                // Ein Radius darf in der Config als Zahl stehen (`'radius' => 6`).
+                if ($schluessel === 'radius' && is_int($wert)) {
+                    $wert = (string) $wert;
                 }
 
                 if (is_string($wert) && trim($wert) !== '') {
@@ -285,7 +293,27 @@ class BrandIdentity
         // (`font-family: Segoe UI, Arial`), solange jeder Teil ein gueltiger
         // Bezeichner ist. Das trifft hier auf alle zu. Damit funktioniert
         // derselbe Wert in beiden Zusammenhaengen.
-        return '-apple-system, Segoe UI, Roboto, Helvetica, Arial, DejaVu Sans, sans-serif';
+        $vorgabe = '-apple-system, Segoe UI, Roboto, Helvetica, Arial, DejaVu Sans, sans-serif';
+
+        // Die Markenschrift steht VOR der Liste, die Liste bleibt als Rueckfall.
+        // Nur Namen aus Buchstaben, Ziffern, Leerzeichen und Bindestrich, durch
+        // Kommas getrennt: der Wert landet in `style="…"`. Kein Laden aus dem
+        // Netz, nur der Name.
+        $schrift = $this->werte['font'];
+
+        return is_string($schrift) && preg_match('/^[A-Za-z0-9 -]+(?:,[A-Za-z0-9 -]+)*$/D', $schrift) === 1
+            ? $schrift.', '.$vorgabe
+            : $vorgabe;
+    }
+
+    /** Der Eckenradius als CSS-Wert (`8px`) — oder null, wenn die Marke keinen hat. */
+    public function radius(): ?string
+    {
+        $wert = $this->werte['radius'];
+
+        return is_string($wert) && preg_match('/^(\d{1,3})(?:px)?$/D', $wert, $treffer) === 1
+            ? $treffer[1].'px'
+            : null;
     }
 
     /** @return array<string, mixed> */

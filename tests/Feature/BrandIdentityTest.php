@@ -234,4 +234,51 @@ class BrandIdentityTest extends TestCase
         $this->assertArrayNotHasKey('schuhgroesse', $identitaet->toArray());
         $this->assertSame(['name', 'ink', 'accent', 'paper', 'muted', 'logo'], array_keys($identitaet->toArray()));
     }
+
+    #[Test]
+    public function without_theme_values_nothing_changes(): void
+    {
+        $identitaet = BrandIdentity::for($this->marke());
+
+        $this->assertSame(
+            '-apple-system, Segoe UI, Roboto, Helvetica, Arial, DejaVu Sans, sans-serif',
+            $identitaet->fontStack(),
+        );
+        $this->assertNull($identitaet->radius());
+    }
+
+    #[Test]
+    public function a_brand_font_stands_in_front_of_the_fallback_stack(): void
+    {
+        $identitaet = BrandIdentity::for($this->marke(['font' => 'Alegreya Sans, Georgia']));
+
+        $this->assertStringStartsWith('Alegreya Sans, Georgia, -apple-system', $identitaet->fontStack());
+        $this->assertStringContainsString('DejaVu Sans', $identitaet->fontStack());
+    }
+
+    #[Test]
+    public function a_font_value_that_could_carry_css_is_ignored(): void
+    {
+        $vorgabe = BrandIdentity::for(null)->fontStack();
+
+        foreach (['a;}body{display:none', 'url(https://x.test/f)', '"Segoe UI"', "a\nb", 'Georgia,', ',Georgia'] as $i => $unsinn) {
+            $this->assertSame(
+                $vorgabe,
+                BrandIdentity::for($this->marke(['font' => $unsinn], 'f'.$i))->fontStack(),
+                "'{$unsinn}' darf nicht in ein style-Attribut.",
+            );
+        }
+    }
+
+    #[Test]
+    public function a_radius_is_a_number_of_pixels(): void
+    {
+        foreach ([['8', '8px'], ['12px', '12px'], ['0', '0px'], [6, '6px']] as $i => [$eingabe, $erwartet]) {
+            $this->assertSame($erwartet, BrandIdentity::for($this->marke(['radius' => $eingabe], 'r'.$i))->radius());
+        }
+
+        foreach (['50%', '8px;color:red', '-1', '1000', 'rund', 1.5] as $i => $unsinn) {
+            $this->assertNull(BrandIdentity::for($this->marke(['radius' => $unsinn], 'x'.$i))->radius(), "'{$unsinn}'");
+        }
+    }
 }
