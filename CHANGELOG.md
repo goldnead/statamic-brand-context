@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added: brand theme fields (font, radius)
-- `settings.identity.font` (or `brand-context.identity.font`): a font family list such as `Georgia` or `Alegreya Sans, Georgia`, put in front of the system stack returned by `BrandIdentity::fontStack()`. Letters, digits, spaces and hyphens only; anything else is ignored. No web font is loaded.
+- `settings.identity.font` (or `brand-context.identity.font`): a font family list such as `Georgia` or `Alegreya Sans, Georgia`, put in front of the system stack returned by `BrandIdentity::fontStack()`. Every word must start with a letter (letters, digits, hyphens), so `Source Sans 3` is ignored, as is anything else. No web font is loaded.
 - `settings.identity.radius`: corner radius in pixels (`8` or `8px`), read with `BrandIdentity::radius()`, `null` when unset. Colours already exist (`ink`, `accent`, `paper`, `muted`).
 - Without these values nothing changes. No migration. `toArray()` is unchanged.
 

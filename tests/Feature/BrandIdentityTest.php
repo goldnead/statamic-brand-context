@@ -261,7 +261,7 @@ class BrandIdentityTest extends TestCase
     {
         $vorgabe = BrandIdentity::for(null)->fontStack();
 
-        foreach (['a;}body{display:none', 'url(https://x.test/f)', '"Segoe UI"', "a\nb", 'Georgia,', ',Georgia'] as $i => $unsinn) {
+        foreach (['a;}body{display:none', 'url(https://x.test/f)', '"Segoe UI"', "a\nb", 'Georgia,', ',Georgia', 'Source Sans 3', 'Exo 2', 'Georgia, ,Arial', '-', 'inherit', 'Georgia, Unset'] as $i => $unsinn) {
             $this->assertSame(
                 $vorgabe,
                 BrandIdentity::for($this->marke(['font' => $unsinn], 'f'.$i))->fontStack(),

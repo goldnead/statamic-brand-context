@@ -296,12 +296,18 @@ class BrandIdentity
         $vorgabe = '-apple-system, Segoe UI, Roboto, Helvetica, Arial, DejaVu Sans, sans-serif';
 
         // Die Markenschrift steht VOR der Liste, die Liste bleibt als Rueckfall.
-        // Nur Namen aus Buchstaben, Ziffern, Leerzeichen und Bindestrich, durch
-        // Kommas getrennt: der Wert landet in `style="…"`. Kein Laden aus dem
-        // Netz, nur der Name.
+        // Der Wert landet in `style="…"`, ohne Anfuehrungszeichen (siehe oben).
+        // Dann muss JEDES Wort ein CSS-Bezeichner sein: `Source Sans 3` waere
+        // ungueltig und risse die ganze Deklaration samt Rueckfall mit. Kein
+        // Laden aus dem Netz, nur der Name.
         $schrift = $this->werte['font'];
+        $wort = '-?[A-Za-z][A-Za-z0-9-]*';
+        $familie = $wort.'(?: +'.$wort.')*';
 
-        return is_string($schrift) && preg_match('/^[A-Za-z0-9 -]+(?:,[A-Za-z0-9 -]+)*$/D', $schrift) === 1
+        return is_string($schrift)
+            && preg_match('/^'.$familie.'(?: *, *'.$familie.')*$/D', $schrift) === 1
+            // CSS-Schluesselwoerter in der Liste machen sie ebenfalls ungueltig.
+            && preg_match('/(?:^|,) *(?:inherit|initial|unset|revert|revert-layer|default) *(?:,|$)/i', $schrift) === 0
             ? $schrift.', '.$vorgabe
             : $vorgabe;
     }
