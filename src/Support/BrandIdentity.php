@@ -79,6 +79,9 @@ class BrandIdentity
         // Gerechnet, nicht geschaetzt.
         'muted' => '#5b6880',
         'logo' => null,
+        // Theme: ohne Eintrag bleibt alles wie vorher. Siehe fontStack() und radius().
+        'font' => null,
+        'radius' => null,
     ];
 
     /** @param array<string, mixed> $werte */
@@ -116,6 +119,11 @@ class BrandIdentity
             foreach ($quelle as $schluessel => $wert) {
                 if (! array_key_exists($schluessel, self::DEFAULTS)) {
                     continue;
+                }
+
+                // Ein Radius darf in der Config als Zahl stehen (`'radius' => 6`).
+                if ($schluessel === 'radius' && is_int($wert)) {
+                    $wert = (string) $wert;
                 }
 
                 if (is_string($wert) && trim($wert) !== '') {
@@ -285,7 +293,35 @@ class BrandIdentity
         // (`font-family: Segoe UI, Arial`), solange jeder Teil ein gueltiger
         // Bezeichner ist. Das trifft hier auf alle zu. Damit funktioniert
         // derselbe Wert in beiden Zusammenhaengen.
-        return '-apple-system, Segoe UI, Roboto, Helvetica, Arial, DejaVu Sans, sans-serif';
+        $vorgabe = '-apple-system, Segoe UI, Roboto, Helvetica, Arial, DejaVu Sans, sans-serif';
+
+        // Die Markenschrift steht VOR der Liste, die Liste bleibt als Rueckfall.
+        // Der Wert landet in `style="…"`, ohne Anfuehrungszeichen (siehe oben).
+        // Dann muss JEDES Wort ein CSS-Bezeichner sein: `Source Sans 3` waere
+        // ungueltig und risse die ganze Deklaration samt Rueckfall mit. Kein
+        // Laden aus dem Netz, nur der Name.
+        $schrift = $this->werte['font'];
+        $wort = '-?[A-Za-z][A-Za-z0-9-]*';
+        $familie = $wort.'(?: +'.$wort.')*';
+
+        return is_string($schrift)
+            && preg_match('/^'.$familie.'(?: *, *'.$familie.')*$/D', $schrift) === 1
+            // CSS-Schluesselwoerter: die globalen nirgends im Namen, die
+            // Gattungen (`serif` …) nie als Anfang eines laengeren Namens.
+            && preg_match('/\b(?<!-)(?:inherit|initial|unset|revert|revert-layer|revert-rule|default)(?!-)\b/i', $schrift) === 0
+            && preg_match('/(?:^|,) *(?:serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[a-z-]+|-webkit-[a-z-]+) +[^ ,]/i', $schrift) === 0
+            ? $schrift.', '.$vorgabe
+            : $vorgabe;
+    }
+
+    /** Der Eckenradius als CSS-Wert (`8px`) — oder null, wenn die Marke keinen hat. */
+    public function radius(): ?string
+    {
+        $wert = $this->werte['radius'];
+
+        return is_string($wert) && preg_match('/^(\d{1,3})(?:px)?$/D', $wert, $treffer) === 1
+            ? $treffer[1].'px'
+            : null;
     }
 
     /** @return array<string, mixed> */

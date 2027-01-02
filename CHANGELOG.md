@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added: brand theme fields (font, radius)
+- `settings.identity.font` (or `brand-context.identity.font`): a font family list such as `Georgia` or `Alegreya Sans, Georgia`, put in front of the system stack returned by `BrandIdentity::fontStack()`. Every word must start with a letter (letters, digits, hyphens), so `Source Sans 3` is ignored, as is anything else. No web font is loaded.
+- `settings.identity.radius`: corner radius in pixels (`8` or `8px`), read with `BrandIdentity::radius()`, `null` when unset. Colours already exist (`ink`, `accent`, `paper`, `muted`).
+- Without these values nothing changes. No migration. `toArray()` is unchanged.
+
 ### Changed: multi-brand only, breaking risk
 - **`HasBrand` refuses to create a record without a brand.** In multi-brand mode, with no current brand and no brand id on the model, `creating` now throws `NoCurrentBrand` instead of stamping the default brand. Reads are fail closed in that state, so the row used to land where nobody looking at the right brand could see it (unknown token, queue job without payload after `forget()`). Not affected: single-brand installations (always have a current brand), `BrandContext::withoutBrandScope()`, `fail_mode: open`, and models that carry an explicit brand id. Jobs and commands that create branded rows must run inside `BrandContext::runFor()` or set the brand id.
 - **`RunsForEachBrand` no longer stops at the first failing brand.** Every brand runs; an exception in one is reported and counted as a failure, the exit code is the first non-zero one, and a summary line says how many brands ran without error and which did not. `--brand=<id>` no longer compares the integer column with a handle string (a type error on Postgres).
