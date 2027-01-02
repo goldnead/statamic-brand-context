@@ -306,8 +306,10 @@ class BrandIdentity
 
         return is_string($schrift)
             && preg_match('/^'.$familie.'(?: *, *'.$familie.')*$/D', $schrift) === 1
-            // CSS-Schluesselwoerter in der Liste machen sie ebenfalls ungueltig.
-            && preg_match('/(?:^|,) *(?:inherit|initial|unset|revert|revert-layer|default) *(?:,|$)/i', $schrift) === 0
+            // CSS-Schluesselwoerter: die globalen nirgends im Namen, die
+            // Gattungen (`serif` …) nie als Anfang eines laengeren Namens.
+            && preg_match('/\b(?<!-)(?:inherit|initial|unset|revert|revert-layer|revert-rule|default)(?!-)\b/i', $schrift) === 0
+            && preg_match('/(?:^|,) *(?:serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[a-z-]+|-webkit-[a-z-]+) +[^ ,]/i', $schrift) === 0
             ? $schrift.', '.$vorgabe
             : $vorgabe;
     }

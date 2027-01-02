@@ -261,12 +261,20 @@ class BrandIdentityTest extends TestCase
     {
         $vorgabe = BrandIdentity::for(null)->fontStack();
 
-        foreach (['a;}body{display:none', 'url(https://x.test/f)', '"Segoe UI"', "a\nb", 'Georgia,', ',Georgia', 'Source Sans 3', 'Exo 2', 'Georgia, ,Arial', '-', 'inherit', 'Georgia, Unset'] as $i => $unsinn) {
+        foreach (['a;}body{display:none', 'url(https://x.test/f)', '"Segoe UI"', "a\nb", 'Georgia,', ',Georgia', 'Source Sans 3', 'Exo 2', 'Georgia, ,Arial', '-', 'inherit', 'Georgia, Unset', 'Georgia, revert-rule', 'serif Sans', 'Georgia, system-ui Pro', 'ui-rounded Neo', 'serif inherit', 'Noto inherit', '-webkit-body Pro'] as $i => $unsinn) {
             $this->assertSame(
                 $vorgabe,
                 BrandIdentity::for($this->marke(['font' => $unsinn], 'f'.$i))->fontStack(),
                 "'{$unsinn}' darf nicht in ein style-Attribut.",
             );
+        }
+    }
+
+    #[Test]
+    public function a_generic_family_may_stand_alone_or_end_a_name(): void
+    {
+        foreach (['Noto Serif', 'Georgia, serif', 'system-ui'] as $i => $gut) {
+            $this->assertStringStartsWith($gut.', ', BrandIdentity::for($this->marke(['font' => $gut], 'g'.$i))->fontStack());
         }
     }
 
